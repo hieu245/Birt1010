@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 10/10 Birthday Smartphone</title>
+    
+    <!-- Tailwind CSS và FontAwesome Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Thư viện pháo hoa Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-image-local: url('image_85c4c7.jpg');
+            --bg-image-fallback: url('https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1000');
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background: radial-gradient(circle, #0f172a 0%, #020617 100%);
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Khung viền điện thoại chuẩn tỷ lệ iPhone sang trọng */
+        .phone-container {
+            width: 100%;
+            max-width: 385px;
+            height: 100vh;
+            max-height: 800px;
+            border-radius: 48px;
+            border: 10px solid #1e293b;
+            position: relative;
+            overflow: hidden;
+            background-color: #000;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        @media (max-width: 480px) {
+            .phone-container {
+                max-width: 100%;
+                height: 100vh;
+                max-height: 100%;
+                border: none;
+                border-radius: 0;
+            }
+        }
+
+        /* Hình nền mượt mà hỗ trợ ảnh dự phòng */
+        .phone-bg {
+            position: absolute;
+            inset: 0;
+            background-image: var(--bg-image-local), var(--bg-image-fallback);
+            background-size: cover;
+            background-position: center;
+            transition: filter 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1;
+        }
+
+        /* Trạng thái làm mờ sâu khi nhập passcode hoặc khi đã mở khóa */
+        .phone-bg.blurred {
+            filter: blur(25px) brightness(0.45);
+            transform: scale(1.08);
+        }
+
+        /* Phản hồi vật lý khi chạm nút số */
+        .key-active:active {
+            background-color: rgba(255, 255, 255, 0.25) !important;
+            transform: scale(0.92);
+        }
+
+        /* Animation rung lắc khi nhập sai mã PIN */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Hiệu ứng mờ dần và trượt lên mượt mà cho sảnh chờ khi ẩn */
+        .lockscreen-fade-out {
+            opacity: 0 !important;
+            transform: translateY(-45px) scale(0.93) !important;
+            pointer-events: none !important;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Hiệu ứng đĩa xoay */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin 12s linear infinite;
+        }
+
+        /* Hiệu ứng bọt bia sủi tăm */
+        @keyframes bubbleUp {
+            0% { transform: translateY(100%) scale(0.8); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-20%) scale(1.2); opacity: 0; }
+        }
+        .beer-bubble {
+            position: absolute;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: bubbleUp 1.5s infinite ease-in;
+        }
+
+        /* Lớp phát sáng đặc biệt rực rỡ dành riêng cho ngày 10/10 */
+        .special-day-glow {
+            background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+            box-shadow: 0 0 10px #f43f5e, inset 0 0 4px rgba(255, 255, 255, 0.8);
+            color: #fff !important;
+        }
+
+        /* Hiệu ứng tia quét Face ID */
+        @keyframes scanAnimation {
+            0% { top: 0%; opacity: 0.8; }
+            50% { top: 100%; opacity: 1; }
+            100% { top: 0%; opacity: 0.8; }
+        }
+        .animate-scan-line {
+            animation: scanAnimation 2s ease-in-out infinite;
+        }
+        
+        /* Ẩn scrollbar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-0 md:p-4 text-slate-100">
+
+    <div class="phone-container relative flex flex-col justify-between">
+        
+        <!-- HÌNH NỀN ĐIỆN THOẠI -->
+        <div id="phone-background" class="phone-bg"></div>
+
+        <!-- TAI THỎ / DYNAMIC ISLAND -->
+        <div id="dynamic-island" class="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-full z-50 flex items-center justify-center border border-white/5 shadow-inner transition-all duration-500 overflow-hidden">
+            <span id="island-text" class="text-[9px] text-zinc-500 font-bold tracking-widest transition-all">IPHONE</span>
+        </div>
+
+        <!-- THANH TRẠNG THÁI HỆ THỐNG -->
+        <div class="absolute top-3.5 left-0 right-0 px-8 flex justify-between items-center text-[11px] font-bold tracking-wide text-white/90 z-50">
+            <span id="status-clock">10:10</span>
+            <div class="flex items-center gap-1.5">
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi"></i>
+                <div class="flex items-center gap-0.5">
+                    <span class="text-[9px] text-lime-400">100%</span>
+                    <i class="fas fa-battery-full text-lime-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- STAGE 1: MÀN HÌNH KHÓA NGOÀI                              -->
+        <!-- ========================================================= -->
+        <div id="lock-screen" class="absolute inset-0 z-20 flex flex-col justify-between p-8 pb-14 transition-all duration-500 ease-in-out bg-gradient-to-b from-black/20 via-transparent to-black/40">
+            <div class="mt-16 text-center transition-all duration-500">
+                <p id="lock-date" class="text-xs tracking-widest text-lime-400 font-bold uppercase">CHỦ NHẬT, 10/10</p>
+                <h1 id="lock-clock" class="text-6xl font-light text-white tracking-tighter mt-1 drop-shadow-md">10:10</h1>
+                <p class="text-[11px] text-zinc-300 mt-2 tracking-wide flex items-center justify-center gap-1.5">
+                    <i class="fas fa-lock text-lime-400"></i> Chạm Vân Tay Để Mở Khóa
+                </p>
+            </div>
+
+            <div class="text-center" onclick="window.showPasscode()">
+                <div class="w-16 h-16 bg-white/5 hover:bg-white/10 active:scale-95 transition-all rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer backdrop-blur-md border border-white/10 shadow-lg">
+                    <i class="fas fa-fingerprint text-3xl text-lime-400 animate-pulse"></i>
+                </div>
+                <p class="text-[10px] text-zinc-400 tracking-widest uppercase">Nhấn để nhập mã pin</p>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- STAGE 2: MÀN HÌNH NHẬP MẬT MÃ BẢO VỆ                        -->
+        <!-- ========================================================= -->
+        <div id="passcode-screen" class="absolute inset-0 z-30 flex flex-col justify-between p-8 pb-12 translate-y-full transition-all duration-500 ease-out bg-black/30">
+            <div class="mt-20 text-center">
+                <i class="fas fa-shield-alt text-xl text-indigo-400 mb-2"></i>
+                <h3 class="text-sm font-bold text-white uppercase tracking-widest">Nhập mật mã bảo vệ</h3>
+                
+                <div class="flex justify-center gap-5 mt-6" id="dots-container">
+                    <div class="w-3 h-3 rounded-full border-2 border-zinc-500 transition-all duration-150" id="dot-1"></div>
+                    <div class="w-3 h-3 rounded-full border-2 border-zinc-500 transition-all duration-150" id="dot-2"></div>
+                    <div class="w-3 h-3 rounded-full border-2 border-zinc-500 transition-all duration-150" id="dot-3"></div>
+                    <div class="w-3 h-3 rounded-full border-2 border-zinc-500 transition-all duration-150" id="dot-4"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-y-4 gap-x-6 justify-items-center max-w-[240px] mx-auto mb-4">
+                <button onclick="window.pressKey('1')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">1</button>
+                <button onclick="window.pressKey('2')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">2</button>
+                <button onclick="window.pressKey('3')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">3</button>
+                <button onclick="window.pressKey('4')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">4</button>
+                <button onclick="window.pressKey('5')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">5</button>
+                <button onclick="window.pressKey('6')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">6</button>
+                <button onclick="window.pressKey('7')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">7</button>
+                <button onclick="window.pressKey('8')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">8</button>
+                <button onclick="window.pressKey('9')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">9</button>
+                <button onclick="window.hidePasscode()" class="text-xs text-zinc-400 hover:text-white flex items-center justify-center font-semibold">Hủy</button>
+                <button onclick="window.pressKey('0')" class="w-14 h-14 rounded-full bg-white/10 text-xl font-medium flex items-center justify-center border border-white/5 hover:bg-white/20 transition key-active">0</button>
+                <button onclick="window.deleteKey()" class="text-lg text-zinc-400 hover:text-white flex items-center justify-center"><i class="fas fa-backspace"></i></button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- STAGE 3: MÀN HÌNH ĐÃ MỞ KHÓA (GIAO DIỆN SMARTPHONE CHÍNH) -->
+        <!-- ========================================================= -->
+        <div id="unlocked-screen" class="absolute inset-0 z-10 flex flex-col justify-between p-6 pt-16 bg-black/40 backdrop-blur-md hidden animate-fade-in">
+            
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Widget thời tiết -->
+                    <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-md border border-white/10 flex flex-col justify-between h-24">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-sun text-yellow-300 text-sm"></i>
+                            <span class="text-[9px] text-zinc-300 font-bold uppercase tracking-wider">Hà Tĩnh</span>
+                        </div>
+                        <div>
+                            <p class="text-xl font-extrabold text-white leading-none">28°C</p>
+                            <p class="text-[8px] text-zinc-400 mt-1">Trời đẹp quang mây</p>
+                        </div>
+                    </div>
+
+                    <!-- Widget Lịch Động Màn Hình Chính -->
+                    <div onclick="window.openApp('calendar-app')" class="bg-white/10 p-2 rounded-2xl backdrop-blur-md border border-white/10 flex flex-col justify-between h-24 cursor-pointer hover:bg-white/15 transition">
+                        <div class="flex justify-between items-center text-[8px] font-black text-rose-400 border-b border-white/5 pb-1">
+                            <span id="widget-month-label">THÁNG --</span>
+                            <span id="widget-year-label" class="text-white">----</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-y-0.5 gap-x-1 text-center text-[6px] text-zinc-500 font-bold mt-1" id="calendar-days-grid">
+                            <!-- Các ngày kết xuất tự động bằng JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lưới các ứng dụng chính -->
+                <div class="grid grid-cols-4 gap-x-4 gap-y-5 px-1 justify-items-center">
+                    <!-- 1. App Bức thư -->
+                    <div onclick="window.openApp('letter-app')" class="flex flex-col items-center gap-1 cursor-pointer group">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 flex items-center justify-center shadow-lg group-active:scale-90 transition-all border border-white/10">
+                            <i class="fa-solid fa-envelope-open-text text-white text-xl"></i>
+                        </div>
+                        <span class="text-[10px] text-zinc-200 font-medium tracking-wide">Bức thư</span>
+                    </div>
+
+                    <!-- 2. App Bia hơi -->
+                    <div onclick="window.openApp('beer-app')" class="flex flex-col items-center gap-1 cursor-pointer group">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-yellow-400 to-amber-500 flex items-center justify-center shadow-lg group-active:scale-90 transition-all border border-white/10 relative">
+                            <i class="fa-solid fa-beer-mug-empty text-white text-xl"></i>
+                        </div>
+                        <span class="text-[10px] text-zinc-200 font-medium tracking-wide">Bia hơi</span>
+                    </div>
+
+                    <!-- 3. App Pickleball -->
+                    <div onclick="window.openApp('pickleball-app')" class="flex flex-col items-center gap-1 cursor-pointer group">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg group-active:scale-90 transition-all border border-white/10">
+                            <i class="fa-solid fa-table-tennis-paddle-ball text-white text-xl"></i>
+                        </div>
+                        <span class="text-[10px] text-zinc-200 font-medium tracking-wide">Pickleball</span>
+                    </div>
+
+                    <!-- 4. App Lịch Hệ Thống -->
+                    <div onclick="window.openApp('calendar-app')" class="flex flex-col items-center gap-1 cursor-pointer group">
+                        <div class="w-12 h-12 rounded-2xl bg-white flex flex-col items-center justify-between shadow-lg group-active:scale-90 transition-all border border-white/10 overflow-hidden">
+                            <div id="icon-calendar-month" class="bg-red-500 text-white w-full text-[8px] font-bold text-center py-0.5 uppercase tracking-widest leading-none">T.--</div>
+                            <div class="text-zinc-900 text-lg font-black leading-none pb-1" id="icon-calendar-day">--</div>
+                        </div>
+                        <span class="text-[10px] text-zinc-200 font-medium tracking-wide">Lịch</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THANH DOCK ỨNG DỤNG CẠNH ĐÁY -->
+            <div class="bg-white/10 backdrop-blur-xl p-3.5 rounded-[32px] border border-white/10 flex justify-around items-center gap-1.5 mb-2 shadow-2xl">
+                <!-- 1. App Máy ảnh -->
+                <div onclick="window.openApp('camera-app')" class="flex flex-col items-center cursor-pointer group">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-zinc-700 to-zinc-400 flex items-center justify-center shadow-lg group-active:scale-90 transition-all border border-white/10">
+                        <i class="fa-solid fa-camera text-white text-xl"></i>
+                    </div>
+                </div>
+
+                <!-- 2. App Tin nhắn -->
+                <div onclick="window.openApp('message-app')" class="flex flex-col items-center cursor-pointer group relative">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-green-500 to-emerald-600 flex items-center justify-center shadow-lg group-active:scale-90 transition-all border border-white/10">
+                        <i class="fa-solid fa-comment-dots text-white text-xl"></i>
+                    </div>
+                    <div id="unread-messages-badge" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[9px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-slate-950 animate-pulse hidden">0</div>
+                </div>
+
+                <!-- 3. App Nghe nhạc -->
+                <div onclick="window.openApp('music-app')" class="flex flex-col items-center cursor-pointer group">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 to-rose-600 flex items-center justify-center shadow-lg group-active:scale-90 transition-all border border-white/10">
+                        <i class="fa-solid fa-music text-white text-xl"></i>
+                    </div>
+                </div>
+
+                <!-- 4. App Thư viện ảnh -->
+                <div onclick="window.openApp('photos-app')" class="flex flex-col items-center cursor-pointer group">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-violet-600 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg group-active:scale-90 transition-all border border-white/10">
+                        <i class="fa-solid fa-images text-white text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 9. CALENDAR APP                                           -->
+        <!-- ========================================================= -->
+        <div id="calendar-app" class="absolute inset-0 bg-gradient-to-b from-zinc-950 via-zinc-900 to-slate-950 z-40 flex flex-col p-6 pt-12 hidden">
+            <div class="flex justify-between items-center text-xs border-b border-zinc-800 pb-3 mb-4">
+                <button onclick="window.closeApp('calendar-app')" class="text-red-400 hover:text-white flex items-center gap-1 font-semibold">
+                    <i class="fas fa-chevron-left"></i> Trở về
+                </button>
+                <span class="font-bold text-[10px] tracking-widest text-zinc-500 uppercase">LỊCH HỆ THỐNG</span>
+                <button onclick="window.triggerOctober10Celebration()" class="text-pink-400 hover:text-white">
+                    <i class="fa-solid fa-cake-candles animate-pulse"></i>
+                </button>
+            </div>
+
+            <div class="flex-grow flex flex-col justify-between py-2 overflow-y-auto no-scrollbar">
+                <div class="flex justify-between items-center mb-3">
+                    <button onclick="window.navigateMonth(-1)" class="text-zinc-400 hover:text-white px-2 py-1 bg-zinc-900 border border-zinc-800 rounded-lg text-xs"><i class="fas fa-chevron-left"></i> Trước</button>
+                    <h2 id="calendar-app-title" class="text-xs font-black text-white tracking-wide uppercase">THÁNG --, ----</h2>
+                    <button onclick="window.navigateMonth(1)" class="text-zinc-400 hover:text-white px-2 py-1 bg-zinc-900 border border-zinc-800 rounded-lg text-xs">Sau <i class="fas fa-chevron-right"></i></button>
+                </div>
+
+                <div class="bg-zinc-900/60 border border-white/5 p-4 rounded-3xl backdrop-blur-md shadow-2xl">
+                    <div class="grid grid-cols-7 gap-x-2 text-center text-[10px] font-black text-rose-500 mb-3 border-b border-zinc-800/80 pb-2">
+                        <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-y-3 gap-x-2 text-center font-bold" id="app-calendar-grid">
+                        <!-- Sẽ tự động kết xuất qua Javascript -->
+                    </div>
+                </div>
+
+                <div id="calendar-event-box" class="bg-gradient-to-r from-pink-950/40 to-rose-950/40 border border-pink-500/20 p-4 rounded-3xl shadow-xl mt-4 space-y-2 animate-fade-in hidden">
+                    <div class="flex items-center gap-2 text-pink-300 font-extrabold text-xs">
+                        <i class="fa-solid fa-cake-candles animate-bounce"></i>
+                        <span>SỰ KIỆN ĐẶC BIỆT TRONG NGÀY</span>
+                    </div>
+                    <h3 class="text-sm font-black text-white leading-tight">SINH NHẬT MAI NGÂN 🎂</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 10. BỨC THƯ BẢO MẬT (FACE ID VERIFICATION)                -->
+        <!-- ========================================================= -->
+        <div id="letter-app" class="absolute inset-0 bg-gradient-to-b from-zinc-950 via-zinc-900 to-slate-950 z-40 flex flex-col p-6 pt-12 hidden">
+            <div class="flex justify-between items-center text-xs border-b border-zinc-800 pb-3 mb-4">
+                <button onclick="window.closeApp('letter-app')" class="text-amber-400 hover:text-white flex items-center gap-1 font-semibold">
+                    <i class="fas fa-chevron-left"></i> Trở về
+                </button>
+                <span class="font-bold text-[10px] tracking-widest text-zinc-500 uppercase">THƯ BẢO MẬT</span>
+                <div class="w-4"></div>
+            </div>
+            
+            <!-- MÀN HÌNH BƯỚC 1: XÁC MINH FACE ID -->
+            <div id="letter-faceid-step" class="flex-grow flex flex-col justify-between py-4 items-center text-center">
+                <div class="space-y-1">
+                    <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-2">
+                        <i class="fa-solid fa-face-smile text-amber-400 text-lg"></i>
+                    </div>
+                    <h3 class="text-sm font-black text-white">Xác Minh Mật Thư</h3>
+                    <p class="text-[10px] text-zinc-400">Vui lòng quét khuôn mặt để xác thực chính chủ Mai Ngân 💖</p>
+                </div>
+
+                <!-- Khung camera quét Face ID -->
+                <div class="relative w-48 h-64 bg-zinc-900 rounded-3xl overflow-hidden border-2 border-amber-500/40 shadow-2xl flex items-center justify-center my-2">
+                    <video id="faceid-video" class="w-full h-full object-cover" autoplay playsinline></video>
+                    
+                    <!-- Khung định vị khuôn mặt -->
+                    <div class="absolute inset-4 border-2 border-dashed border-amber-400/60 rounded-2xl pointer-events-none flex items-center justify-center">
+                        <div id="faceid-scanner-line" class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent hidden"></div>
+                    </div>
+
+                    <!-- Flash nháy khi chụp -->
+                    <div id="faceid-flash" class="absolute inset-0 bg-white opacity-0 transition-opacity duration-100 pointer-events-none"></div>
+                </div>
+
+                <!-- Trạng thái & Nút quét -->
+                <div class="w-full space-y-3">
+                    <p id="faceid-status-text" class="text-[11px] font-bold text-amber-400 min-h-[18px]">Đang mở camera...</p>
+                    <button id="faceid-btn" onclick="window.processFaceIdScan()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs rounded-2xl shadow-lg active:scale-95 transition-all">
+                        <i class="fa-solid fa-expand mr-1"></i> XÁC NHẬN KHUÔN MẶT
+                    </button>
+                </div>
+            </div>
+
+            <!-- MÀN HÌNH BƯỚC 2: BỨC THƯ NỘI DUNG (Ẩn ban đầu) -->
+            <div id="letter-content-step" class="flex-grow flex flex-col justify-between py-2 overflow-y-auto no-scrollbar hidden animate-fade-in">
+                <div class="bg-[#fcf8f2] text-zinc-800 p-6 rounded-3xl shadow-2xl flex-grow flex flex-col justify-start border border-amber-200/40 relative min-h-[420px]">
+                    <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#78350f 1px, transparent 0); background-size: 24px 24px;"></div>
+                    
+                    <div class="w-full flex-grow flex flex-col relative z-10 h-full">
+                        <div class="border-b border-amber-900/10 pb-3 mb-4 text-center">
+                            <span class="font-serif italic text-amber-900/60 text-xs">Gửi Mai Ngân thân mến...</span>
+                        </div>
+                        <div id="custom-letter-content" class="text-xs font-medium text-amber-950/90 leading-relaxed font-serif flex-grow outline-none min-h-[300px] h-full no-scrollbar overflow-y-auto" contenteditable="true">
+                            Chúc mừng sinh nhật Mai Ngân! 🎂✨<br><br>
+                            Xác thực Face ID thành công! Chúc tuổi mới luôn xinh đẹp, rạng rỡ, đập bóng Pickleball cực đỉnh và có thật nhiều niềm vui nhé! 💖
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 11. BIA HƠI HÀ NỘI (TRÒ CHƠI TƯƠNG TÁC RÓT BIA)           -->
+        <!-- ========================================================= -->
+        <div id="beer-app" class="absolute inset-0 bg-gradient-to-b from-zinc-950 via-zinc-900 to-slate-950 z-40 flex flex-col justify-between p-6 pt-12 hidden">
+            <div class="flex justify-between items-center text-xs border-b border-zinc-800 pb-3 mb-4">
+                <button onclick="window.closeApp('beer-app')" class="text-yellow-400 hover:text-white flex items-center gap-1 font-semibold">
+                    <i class="fas fa-chevron-left"></i> Trở về
+                </button>
+                <span class="font-bold text-[10px] tracking-widest text-zinc-500 uppercase">BIA HƠI 10/10</span>
+                <button onclick="window.resetBeerGame()" class="text-zinc-500 hover:text-white"><i class="fa-solid fa-arrow-rotate-right"></i></button>
+            </div>
+            
+            <div class="text-center space-y-1">
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider">Thử thách rót bia "Dô 100%"</h4>
+                <p class="text-[9px] text-zinc-400">Giữ nút RÓT và thả ra đúng vạch xanh lá nhé!</p>
+            </div>
+
+            <div class="relative w-full max-w-[140px] h-64 bg-zinc-900 border-4 border-zinc-800 rounded-b-3xl mx-auto flex flex-col justify-end overflow-hidden shadow-2xl">
+                <div id="beer-liquid" class="w-full bg-gradient-to-t from-yellow-600 via-amber-400 to-yellow-300 h-0 transition-all duration-75 relative">
+                    <div id="beer-bubbles-container" class="absolute inset-0 pointer-events-none"></div>
+                </div>
+                <div id="beer-foam" class="w-full bg-white h-0 transition-all duration-75 relative shadow-inner">
+                    <div class="absolute -top-1 inset-x-0 h-2 bg-zinc-100 rounded-full blur-xs"></div>
+                </div>
+                <div class="absolute bottom-[80%] left-0 right-0 h-1.5 bg-lime-500 z-10 opacity-70 flex items-center justify-end pr-2">
+                    <span class="text-[7px] text-lime-100 font-bold bg-lime-700/80 px-1 rounded">Mục tiêu 100%</span>
+                </div>
+            </div>
+
+            <div class="text-center space-y-4 pb-4">
+                <p id="beer-result-text" class="text-xs font-bold text-zinc-400 min-h-[16px]">- Đang chờ rót -</p>
+                <button id="beer-pour-btn" onmousedown="window.startPour()" onmouseup="window.stopPour()" ontouchstart="window.startPour()" ontouchend="window.stopPour()" class="w-20 h-20 rounded-full bg-gradient-to-tr from-yellow-500 to-amber-400 text-zinc-950 font-black text-xs border-4 border-zinc-900 shadow-lg active:scale-90 transition-all select-none mx-auto block">RÓT BIA</button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 12. PICKLEBALL GAME (TRÒ CHƠI CANVAS ĐẬP BÓNG)            -->
+        <!-- ========================================================= -->
+        <div id="pickleball-app" class="absolute inset-0 bg-gradient-to-b from-zinc-950 via-zinc-900 to-slate-950 z-40 flex flex-col p-6 pt-12 hidden">
+            <div class="flex justify-between items-center text-xs border-b border-zinc-900 pb-3 mb-2">
+                <button onclick="window.closeApp('pickleball-app'); window.stopPickleballPaddleGame();" class="text-emerald-400 hover:text-white flex items-center gap-1 font-semibold">
+                    <i class="fas fa-chevron-left"></i> Trở về
+                </button>
+                <span class="font-bold text-[10px] tracking-widest text-zinc-500 uppercase">PICKLEBALL CHALLENGE</span>
+                <div class="w-8"></div>
+            </div>
+
+            <div id="pickleball-game-view" class="flex-grow flex flex-col justify-between py-2">
+                <div class="flex justify-between items-center text-xs px-2">
+                    <span class="font-bold text-zinc-300">Điểm số: <span id="p-game-score" class="text-emerald-400">0</span></span>
+                    <span class="font-bold text-zinc-400">Cao nhất: <span id="p-game-highscore" class="text-yellow-400">0</span></span>
+                </div>
+
+                <div class="relative w-full aspect-[4/5] bg-neutral-900 border border-zinc-800 rounded-2xl overflow-hidden mt-2">
+                    <canvas id="pickleball-canvas" width="300" height="350" class="w-full h-full block cursor-pointer"></canvas>
+                    
+                    <div id="p-game-over-screen" class="absolute inset-0 bg-gradient-to-b from-emerald-950/95 to-black/95 flex flex-col items-center justify-center p-5 text-center hidden">
+                        <div class="w-12 h-12 rounded-full bg-yellow-400/20 flex items-center justify-center mb-2 animate-bounce border border-yellow-400/30">
+                            <i class="fa-solid fa-cake-candles text-yellow-400 text-2xl"></i>
+                        </div>
+                        <h4 class="text-[10px] font-extrabold text-lime-400 tracking-widest uppercase">Quà tặng đặc biệt</h4>
+                        <h3 class="text-sm font-black text-white mt-1">CHÚC MỪNG MAI NGÂN!</h3>
+                        
+                        <div class="text-[11px] text-zinc-200 mt-3 px-2.5 py-3 leading-relaxed bg-white/5 border border-white/10 rounded-xl">
+                            Bạn đã xuất sắc ghi được <span id="p-game-end-score" class="text-lime-400 font-extrabold text-sm">0</span> điểm! 🏓✨<br><br>
+                            Chúc Ngân tuổi mới luôn rực rỡ, vung vợt bách phát bách trúng trên sân đấu, luôn ngập tràn tiếng cười và có những cốc bia hơi mát lạnh sảng khoái nhé! 💖🎂
+                        </div>
+                        
+                        <div class="flex gap-2 w-full mt-4">
+                            <button onclick="window.startPickleballPaddleGame()" class="flex-grow py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-bold shadow-lg transition-all active:scale-95">Đấu tiếp 🏓</button>
+                            <button onclick="window.closeApp('pickleball-app')" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-[10px] font-bold transition-all active:scale-95">Trở về</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center pt-2">
+                    <p class="text-[9px] text-zinc-500 uppercase tracking-wider">Kéo chuột hoặc di ngón tay để di chuyển vợt neon xanh</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 13. APP TIN NHẮN (ĐỒNG BỘ HAI CHIỀU TELEGRAM REALTIME)     -->
+        <!-- ========================================================= -->
+        <div id="message-app" class="absolute inset-0 bg-slate-950 z-40 flex flex-col p-6 pt-12 hidden">
+            <div class="flex justify-between items-center text-xs border-b border-zinc-800 pb-3 mb-4">
+                <button onclick="window.closeApp('message-app')" class="text-emerald-400 hover:text-white flex items-center gap-1 font-semibold">
+                    <i class="fas fa-chevron-left"></i> Trở về
+                </button>
+                <div class="flex items-center gap-1.5">
+                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="font-bold text-[10px] tracking-widest text-zinc-300 uppercase">NGƯỜI LẠ 💬</span>
+                </div>
+                <div class="w-4"></div>
+            </div>
+
+            <!-- Giao diện hộp thoại lãng mạn -->
+            <div id="chat-messages-container" class="flex-grow flex flex-col gap-3 overflow-y-auto no-scrollbar pb-4 pr-1">
+                <!-- Sẽ kết xuất bằng Javascript -->
+            </div>
+
+            <!-- Bong bóng gợi ý trả lời nhanh phá băng -->
+            <div id="quick-replies-container" class="flex flex-col gap-2 border-t border-zinc-800/80 pt-3 pb-2">
+                <!-- Sẽ render tự động ban đầu, sau đó ẩn đi và hiện hộp gõ chữ tự do -->
+            </div>
+
+            <!-- Khung nhập nhắn tin -->
+            <div id="realtime-input-container" class="flex gap-2 border-t border-zinc-800/80 pt-3 pb-2 hidden">
+                <input id="chat-text-input" type="text" onkeydown="if(event.key === 'Enter') window.sendDirectChatMessage()" placeholder="Nhập tin nhắn..." class="flex-grow bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition-all">
+                <button onclick="window.sendDirectChatMessage()" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow active:scale-95 transition-all">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 14. APP MÁY ẢNH (CAMERA APP)                              -->
+        <!-- ========================================================= -->
+        <div id="camera-app" class="absolute inset-0 bg-black z-40 flex flex-col justify-between p-6 pt-12 hidden">
+            <div class="flex justify-between items-center text-xs text-white pb-3">
+                <button onclick="window.closeApp('camera-app')" class="text-zinc-400 hover:text-white flex items-center gap-1 font-semibold">
+                    <i class="fas fa-chevron-left"></i> Home
+                </button>
+                <span class="font-bold text-[9px] tracking-widest text-zinc-500 uppercase">CHỤP POSTCARD 10/10</span>
+                <button onclick="window.switchCameraFacingMode()" class="text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+            </div>
+
+            <div class="relative flex-grow flex items-center justify-center bg-zinc-900 rounded-3xl overflow-hidden border border-white/5 my-2">
+                <video id="camera-video" class="w-full h-full object-cover hidden" autoplay playsinline></video>
+                <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 gap-3">
+                    <i class="fa-solid fa-camera-retro text-4xl text-zinc-600 animate-pulse"></i>
+                    <span class="text-[9px] text-zinc-500 uppercase tracking-widest">Kính ngắm camera</span>
+                </div>
+                <div id="camera-status-badge" class="absolute top-3 left-3 bg-black/60 px-2 py-0.5 rounded-full text-[8px] text-zinc-400 font-bold tracking-wider">
+                    <i class="fa-solid fa-video mr-1"></i> CAMERA TRÌNH DUYỆT
+                </div>
+                <div id="camera-flash-screen" class="absolute inset-0 bg-white opacity-0 transition-opacity duration-100 pointer-events-none z-50"></div>
+            </div>
+
+            <div class="flex justify-between items-center px-4 py-2">
+                <div onclick="window.closeApp('camera-app'); window.openApp('photos-app')" class="w-10 h-10 rounded-full overflow-hidden bg-zinc-800 border border-white/10 cursor-pointer active:scale-95 transition">
+                    <img id="gallery-preview" src="https://placehold.co/100x100/1e293b/94a3b8?text=Empty" class="w-full h-full object-cover">
+                </div>
+                
+                <button onclick="window.takeSnapshot()" class="w-16 h-16 rounded-full border-4 border-white bg-red-600 hover:bg-red-500 active:scale-95 transition flex items-center justify-center shadow-lg"></button>
+                
+                <div class="w-10 h-10 flex items-center justify-center text-zinc-500">
+                    <i class="fa-solid fa-photo-film"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 15. APP THƯ VIỆN HÌNH ẢNH (PHOTOS APP)                    -->
+        <!-- ========================================================= -->
+        <div id="photos-app" class="absolute inset-0 bg-zinc-950 z-40 flex flex-col p-6 pt-12 hidden">
+            <div class="flex justify-between items-center text-xs border-b border-zinc-900 pb-3 mb-4">
+                <button onclick="window.closeApp('photos-app')" class="text-violet-400 hover:text-white flex items-center gap-1 font-semibold">
+                    <i class="fas fa-chevron-left"></i> Trở về
+                </button>
+                <span class="font-bold text-[10px] tracking-widest text-zinc-500 uppercase">ALBUM HÌNH ẢNH</span>
+                <button onclick="window.clearAllCapturedPhotos()" class="text-red-500 hover:text-red-400 text-[10px] font-bold">Xóa sạch</button>
+            </div>
+
+            <div class="flex-grow overflow-y-auto no-scrollbar">
+                <div id="photos-grid-container" class="grid grid-cols-3 gap-2 pb-6">
+                    <!-- Ảnh hiển thị qua JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Trình xem ảnh full screen -->
+        <div id="photo-viewer-modal" class="absolute inset-0 bg-black/95 z-60 flex flex-col justify-between p-6 pt-12 hidden animate-fade-in">
+            <div class="flex justify-between items-center text-xs text-zinc-400 z-10">
+                <button onclick="window.closeFullPhoto()" class="hover:text-white flex items-center gap-1">
+                    <i class="fas fa-chevron-left"></i> Đóng
+                </button>
+                <span id="zoom-indicator" class="text-[9px] bg-zinc-950 border border-zinc-800 px-2 py-0.5 rounded-full font-bold">100%</span>
+                <div class="flex gap-3">
+                    <button onclick="window.changeZoomFactor(0.25)" class="text-zinc-400 hover:text-white text-sm"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    <button onclick="window.changeZoomFactor(-0.25)" class="text-zinc-400 hover:text-white text-sm"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                </div>
+            </div>
+
+            <div class="flex-grow flex items-center justify-center overflow-hidden relative">
+                <img id="viewer-image" class="max-w-full max-h-[70vh] rounded-xl object-contain select-none cursor-grab" style="transform-origin: center center;">
+            </div>
+
+            <div class="text-center text-[10px] text-zinc-500 pb-4">
+                <p>Sử dụng cử chỉ kéo hoặc con lăn chuột để zoom xa gần tấm postcard</p>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL CHẨN ĐOÁN LỖI TELEGRAM TOÀN DIỆN                     -->
+        <!-- ========================================================= -->
+        <div id="telegram-error-modal" class="absolute inset-0 bg-black/80 z-50 flex items-center justify-center p-6 hidden animate-fade-in">
+            <div class="bg-zinc-900 border border-zinc-800/80 w-full max-w-[280px] rounded-[28px] p-5 text-center shadow-2xl relative">
+                <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-3">
+                    <i class="fa-solid fa-circle-exclamation text-red-500 text-xl animate-pulse"></i>
+                </div>
+                <h4 class="font-extrabold text-white text-sm">Cảnh Báo Gửi Lỗi!</h4>
+                <p id="telegram-error-desc" class="text-xs text-zinc-300 mt-2.5 leading-relaxed">Đang tải chẩn đoán kết nối...</p>
+                <div class="mt-5 flex flex-col gap-2">
+                    <a href="#" id="telegram-bot-link" target="_blank" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-bold shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-telegram text-sm"></i> Nhấn START để Sửa Lỗi
+                    </a>
+                    <button onclick="document.getElementById('telegram-error-modal').classList.add('hidden')" class="w-full py-2.5 bg-zinc-800 hover:bg-zinc-750 text-zinc-400 rounded-xl text-[10px] font-bold transition-all active:scale-95">Bỏ qua</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 16. APP NGHE NHẠC (MUSIC APP)                             -->
+        <!-- ========================================================= -->
+        <div id="music-app" class="absolute inset-0 bg-gradient-to-b from-zinc-950 to-rose-950/40 z-40 flex flex-col justify-between p-6 pt-12 hidden">
+            <div class="flex justify-between items-center text-xs">
+                <button onclick="window.closeApp('music-app')" class="text-rose-400 hover:text-white flex items-center gap-1 font-semibold">
+                    <i class="fas fa-chevron-left"></i> Trở về
+                </button>
+                <span class="font-bold text-[10px] tracking-widest text-zinc-500 uppercase">Music</span>
+                <div class="w-4"></div>
+            </div>
+
+            <div class="flex flex-col items-center gap-4 my-2">
+                <div id="music-vinyl" class="w-40 h-40 rounded-full bg-zinc-900 border-8 border-zinc-950 flex items-center justify-center relative shadow-2xl transition-transform duration-500">
+                    <div class="w-12 h-12 rounded-full bg-red-600 border-4 border-zinc-900 flex items-center justify-center">
+                        <div class="w-3 h-3 rounded-full bg-black"></div>
+                    </div>
+                    <div class="absolute inset-0 border border-white/5 rounded-full scale-75"></div>
+                    <div class="absolute inset-0 border border-white/5 rounded-full scale-50"></div>
+                </div>
+
+                <div class="text-center space-y-1">
+                    <h4 class="text-sm font-black text-white">Happy Birthday</h4>
+                    <p class="text-[10px] text-zinc-400">Mai Ngân Special Day 💖</p>
+                </div>
+            </div>
+
+            <div class="space-y-1 px-2">
+                <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
+                    <div id="music-progress" class="bg-rose-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+                <div class="flex justify-between text-[8px] text-zinc-500 font-mono">
+                    <span id="music-current-time">0:00</span>
+                    <span id="music-duration-time">0:45</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-4 pb-4">
+                <div class="flex justify-center items-center gap-8">
+                    <button class="text-zinc-500 hover:text-white text-sm"><i class="fas fa-backward"></i></button>
+                    <button onclick="window.toggleMusicPlayer()" class="w-14 h-14 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg hover:bg-rose-500 active:scale-95 transition">
+                        <i id="music-play-icon" class="fas fa-play text-lg ml-0.5"></i>
+                    </button>
+                    <button class="text-zinc-500 hover:text-white text-sm"><i class="fas fa-forward"></i></button>
+                </div>
+
+                <audio id="music-audio" src="music.mp3" preload="auto" class="hidden"></audio>
+            </div>
+        </div>
+
+        <!-- THANH CHỈ BÁO ĐIỀU HƯỚNG CẠNH ĐÁY -->
+        <div onclick="window.handleHomeBar()" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-28 h-1.5 rounded-full bg-white/20 z-50 cursor-pointer"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- CHƯƠNG TRÌNH ĐIỀU KHIỂN & KẾT NỐI JAVASCRIPT               -->
+    <!-- ========================================================= -->
+    <script>
+        // CẤU HÌNH THÔNG TIN KẾT NỐI BOT TELEGRAM
+        const TELEGRAM_BOT_TOKEN = "8687457855:AAGyWQROChb16Tz32IHf0zHvQrZwuznVNFo"; 
+        const TELEGRAM_CHAT_ID = "8277328084"; 
+
+        const CORRECT_PIN = "1010";
+        let enteredPin = "";
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicProgressInterval = null;
+
+        let viewMonth = new Date().getMonth(); 
+        let viewYear = new Date().getFullYear();
+
+        let savedPhotos = [];
+        try {
+            savedPhotos = JSON.parse(localStorage.getItem('smartphone_captured_photos')) || [];
+        } catch (e) {
+            savedPhotos = [];
+        }
+
+        // Lịch sử tin nhắn khởi đầu
+        window.offlineMessages = [
+            {
+                sender: 'stranger',
+                text: "Chào Ngân, chúc cậu một ngày sinh nhật thật tuyệt vời! 🎂✨",
+                timestamp: Date.now() - 30000
+            }
+        ];
+
+        const initialQuickReplies = [
+            { text: "Chào cậu! Cảm ơn nha, món quà này bất ngờ ghê! 🥰" },
+            { text: "Bất ngờ thật luôn á! Giao diện xịn xò quá bạn ơi! 🤩" },
+            { text: "Mật mã 10/10 dễ thương quá để mình khám phá thử... ✨" }
+        ];
+
+        let unreadMessagesCount = 0;
+        let lastTelegramUpdateId = 0;
+
+        // Chẩn đoán lỗi Telegram
+        async function showTelegramDiagnostics(errorDesc) {
+            const modal = document.getElementById('telegram-error-modal');
+            const desc = document.getElementById('telegram-error-desc');
+            const link = document.getElementById('telegram-bot-link');
+            if (!modal || !desc) return;
+            
+            let displayMsg = "Đã xảy ra lỗi không xác định khi gửi.";
+            let botUsername = "";
+            
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe`);
+                const data = await res.json();
+                if (data.ok && data.result) {
+                    botUsername = data.result.username;
+                }
+            } catch (e) { 
+                console.error("Không thể lấy tên Bot:", e); 
+            }
+
+            link.href = botUsername ? `https://t.me/${botUsername}` : `https://t.me/BotFather`;
+
+            if (errorDesc.includes("bot can't initiate conversation")) {
+                displayMsg = "Tài khoản Telegram của bạn chưa nhấn nút START với Bot này!";
+            } else if (errorDesc.includes("chat not found")) {
+                displayMsg = "Mã Chat ID không hợp lệ hoặc bạn chưa nhắn tin kích hoạt cho Bot.";
+            } else if (errorDesc.includes("Unauthorized")) {
+                displayMsg = "Mã Token của Bot không hợp lệ hoặc đã bị thay đổi/hết hạn.";
+            } else if (errorDesc.includes("connection")) {
+                displayMsg = "Không thể kết nối đến máy chủ Telegram. Hãy kiểm tra kết nối mạng.";
+            } else {
+                displayMsg = `Telegram phản hồi lỗi: "${errorDesc}".`;
+            }
+
+            desc.innerText = displayMsg;
+            modal.classList.remove('hidden');
+        }
+
+        function playSynthesizer(freq = 440, duration = 0.1, type = 'sine', sweepEndFreq = null) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                if (sweepEndFreq) {
+                    osc.frequency.exponentialRampToValueAtTime(sweepEndFreq, audioCtx.currentTime + duration);
+                }
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (err) {
+                console.log("Audio API ready.");
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const statusClock = document.getElementById('status-clock');
+            const lockClock = document.getElementById('lock-clock');
+            
+            if (statusClock) statusClock.innerText = timeStr;
+            if (lockClock) lockClock.innerText = timeStr;
+
+            const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            const dateStr = `${days[now.getDay()]} , ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const lockDate = document.getElementById('lock-date');
+            if (lockDate) lockDate.innerText = dateStr.toUpperCase();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        function showPasscode() {
+            playSynthesizer(600, 0.08);
+            document.getElementById('phone-background').classList.add('blurred');
+            document.getElementById('lock-screen').classList.add('lockscreen-fade-out');
+            
+            const passcodeScreen = document.getElementById('passcode-screen');
+            passcodeScreen.classList.remove('translate-y-full');
+            passcodeScreen.classList.add('translate-y-0');
+        }
+
+        function hidePasscode() {
+            playSynthesizer(450, 0.08);
+            document.getElementById('phone-background').classList.remove('blurred');
+            document.getElementById('lock-screen').classList.remove('lockscreen-fade-out');
+            
+            const passcodeScreen = document.getElementById('passcode-screen');
+            passcodeScreen.classList.remove('translate-y-0');
+            passcodeScreen.classList.add('translate-y-full');
+            resetDots();
+        }
+
+        function lockPhoneBack() {
+            playSynthesizer(300, 0.1);
+            stopMusic();
+            document.getElementById('unlocked-screen').classList.add('hidden');
+            document.getElementById('lock-screen').classList.remove('hidden');
+            document.getElementById('lock-screen').classList.remove('lockscreen-fade-out');
+            document.getElementById('phone-background').classList.remove('blurred');
+            
+            const passcodeScreen = document.getElementById('passcode-screen');
+            passcodeScreen.classList.remove('translate-y-0');
+            passcodeScreen.classList.add('translate-y-full');
+            resetDots();
+        }
+
+        function pressKey(num) {
+            if (enteredPin.length < 4) {
+                enteredPin += num;
+                playSynthesizer(520, 0.08);
+                updateDots();
+                if (enteredPin.length === 4) {
+                    setTimeout(checkPin, 300);
+                }
+            }
+        }
+
+        function deleteKey() {
+            if (enteredPin.length > 0) {
+                enteredPin = enteredPin.slice(0, -1);
+                playSynthesizer(400, 0.08);
+                updateDots();
+            }
+        }
+
+        function updateDots() {
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (dot) {
+                    if (i <= enteredPin.length) {
+                        dot.classList.add('bg-white', 'border-white');
+                        dot.classList.remove('border-zinc-500');
+                    } else {
+                        dot.classList.remove('bg-white', 'border-white');
+                        dot.classList.add('border-zinc-500');
+                    }
+                }
+            }
+        }
+
+        function resetDots() {
+            enteredPin = "";
+            updateDots();
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (dot) {
+                    dot.classList.remove('bg-red-500', 'border-red-500');
+                }
+            }
+        }
+
+        function checkPin() {
+            if (enteredPin === CORRECT_PIN) {
+                playSynthesizer(880, 0.15, 'triangle');
+                
+                const passcodeScreen = document.getElementById('passcode-screen');
+                passcodeScreen.classList.remove('translate-y-0');
+                passcodeScreen.classList.add('translate-y-full');
+
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('unlocked-screen').classList.remove('hidden');
+                
+                renderPhotosGrid();
+                renderDynamicCalendars();
+                renderDirectChatUI();
+
+                initTelegramPolling();
+
+                setTimeout(() => {
+                    triggerNewMessageAlert();
+                }, Math.floor(Math.random() * 3000) + 3000);
+
+                if (typeof confetti === 'function') {
+                    try {
+                        confetti({
+                            particleCount: 80,
+                            spread: 60,
+                            origin: { y: 0.8 },
+                            colors: ['#ec4899', '#3b82f6', '#a3e635']
+                        });
+                    } catch (e) {}
+                }
+            } else {
+                playSynthesizer(220, 0.25, 'sawtooth');
+                const dotsContainer = document.getElementById('dots-container');
+                dotsContainer.classList.add('animate-shake');
+                for (let i = 1; i <= 4; i++) {
+                    const dot = document.getElementById(`dot-${i}`);
+                    if (dot) {
+                        dot.classList.remove('bg-white');
+                        dot.classList.add('bg-red-500', 'border-red-500');
+                    }
+                }
+                setTimeout(() => {
+                    dotsContainer.classList.remove('animate-shake');
+                    resetDots();
+                }, 500);
+            }
+        }
+
+        function triggerNewMessageAlert() {
+            const msgApp = document.getElementById('message-app');
+            if (msgApp && msgApp.classList.contains('hidden')) {
+                unreadMessagesCount = 1;
+                updateUnreadBadge();
+                triggerDynamicIslandAlert("TIN NHẮN MỚI 💬");
+            }
+        }
+
+        function renderDirectChatUI() {
+            const chatContainer = document.getElementById('chat-messages-container');
+            const repliesContainer = document.getElementById('quick-replies-container');
+            const inputContainer = document.getElementById('realtime-input-container');
+            
+            if (!chatContainer) return;
+            chatContainer.innerHTML = '';
+
+            window.offlineMessages.forEach(msg => {
+                const isMyMessage = (msg.sender === 'friend');
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex flex-col max-w-[80%] ${isMyMessage ? 'self-end' : 'self-start'}`;
+
+                const bubble = document.createElement('div');
+                bubble.className = `p-3.5 rounded-2xl text-xs leading-relaxed font-medium transition-all ${
+                    isMyMessage 
+                    ? 'bg-emerald-600 text-white rounded-tr-none shadow-md' 
+                    : 'bg-zinc-900 border border-zinc-800 text-zinc-100 rounded-tl-none shadow-md'
+                }`;
+                bubble.innerText = msg.text;
+
+                const timeStr = new Date(msg.timestamp).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const timeLabel = document.createElement('span');
+                timeLabel.className = `text-[8px] text-zinc-500 mt-1 ${isMyMessage ? 'self-end pr-1' : 'self-start pl-1'}`;
+                timeLabel.innerText = timeStr;
+
+                wrapper.appendChild(bubble);
+                wrapper.appendChild(timeLabel);
+                chatContainer.appendChild(wrapper);
+            });
+
+            setTimeout(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 50);
+
+            const hasNotReplied = !window.offlineMessages.some(m => m.sender === 'friend');
+            
+            if (hasNotReplied) {
+                repliesContainer.classList.remove('hidden');
+                inputContainer.classList.add('hidden');
+                repliesContainer.innerHTML = '';
+
+                initialQuickReplies.forEach(reply => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left bg-zinc-900/50 hover:bg-emerald-600 hover:text-white border border-zinc-800 hover:border-emerald-500 p-2.5 rounded-xl text-[11px] text-zinc-300 font-bold transition-all duration-200 shadow-sm active:scale-95";
+                    btn.innerText = reply.text;
+                    btn.onclick = () => selectQuickReply(reply.text);
+                    repliesContainer.appendChild(btn);
+                });
+            } else {
+                repliesContainer.classList.add('hidden');
+                inputContainer.classList.remove('hidden');
+            }
+        }
+
+        async function selectQuickReply(text) {
+            playSynthesizer(600, 0.08, 'sine');
+            await sendIntegratedMessage(text);
+        }
+
+        async function sendDirectChatMessage() {
+            const input = document.getElementById('chat-text-input');
+            if (!input || !input.value.trim()) return;
+
+            const text = input.value.trim();
+            input.value = '';
+
+            playSynthesizer(700, 0.08, 'triangle');
+            await sendIntegratedMessage(text);
+        }
+
+        async function sendIntegratedMessage(text) {
+            window.offlineMessages.push({
+                sender: 'friend',
+                text: text,
+                timestamp: Date.now()
+            });
+            renderDirectChatUI();
+
+            if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
+                try {
+                    const telegramUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+                    const response = await fetch(telegramUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: TELEGRAM_CHAT_ID,
+                            text: `📢 [Mai Ngân 10/10]: "${text}"`
+                        })
+                    });
+                    const data = await response.json();
+                    if (!data.ok) {
+                        triggerDynamicIslandAlert("GỬI TIN LỖI! ❌");
+                        showTelegramDiagnostics(data.description || "Unknown Error");
+                    }
+                } catch (e) {
+                    triggerDynamicIslandAlert("GỬI TIN THẤT BẠI! ❌");
+                    showTelegramDiagnostics("connection");
+                }
+            }
+        }
+
+        async function initTelegramPolling() {
+            if (!TELEGRAM_BOT_TOKEN) return;
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates?limit=1&allowed_updates=["message"]`);
+                const data = await res.json();
+                if (data.ok && data.result.length > 0) {
+                    lastTelegramUpdateId = data.result[0].update_id;
+                }
+            } catch (e) {}
+
+            setInterval(pollTelegramMessages, 3500);
+        }
+
+        async function pollTelegramMessages() {
+            if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates?offset=${lastTelegramUpdateId + 1}&timeout=1&allowed_updates=["message"]`);
+                const data = await res.json();
+                if (data.ok && data.result.length > 0) {
+                    data.result.forEach(update => {
+                        if (update.update_id > lastTelegramUpdateId) {
+                            lastTelegramUpdateId = update.update_id;
+                            const msg = update.message;
+                            
+                            if (msg && msg.text && String(msg.chat.id) === String(TELEGRAM_CHAT_ID)) {
+                                receiveTelegramReply(msg.text);
+                            }
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function receiveTelegramReply(text) {
+            window.offlineMessages.push({
+                sender: 'stranger',
+                text: text,
+                timestamp: Date.now()
+            });
+            renderDirectChatUI();
+            playSynthesizer(880, 0.15, 'sine');
+            
+            const msgApp = document.getElementById('message-app');
+            if (msgApp && msgApp.classList.contains('hidden')) {
+                unreadMessagesCount++;
+                updateUnreadBadge();
+                triggerDynamicIslandAlert("TIN NHẮN MỚI 💬");
+            }
+        }
+
+        function updateUnreadBadge() {
+            const badge = document.getElementById('unread-messages-badge');
+            if (badge) {
+                if (unreadMessagesCount > 0) {
+                    badge.innerText = unreadMessagesCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
+        function triggerDynamicIslandAlert(text) {
+            const island = document.getElementById('dynamic-island');
+            const islandText = document.getElementById('island-text');
+            if (!island || !islandText) return;
+
+            playSynthesizer(987.77, 0.15, 'sine');
+            
+            island.classList.remove('w-28');
+            island.classList.add('w-48', 'bg-emerald-950', 'border-emerald-500/20');
+            islandText.innerText = text;
+            islandText.className = "text-[9px] text-emerald-400 font-extrabold tracking-widest animate-pulse";
+
+            setTimeout(() => {
+                island.classList.remove('w-48', 'bg-emerald-950', 'border-emerald-500/20');
+                island.classList.add('w-28');
+                islandText.innerText = "IPHONE";
+                islandText.className = "text-[9px] text-zinc-500 font-bold tracking-widest";
+            }, 3000);
+        }
+
+        function renderDynamicCalendars() {
+            const today = new Date();
+            const currentDay = today.getDate();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+
+            const iconDay = document.getElementById('icon-calendar-day');
+            const iconMonth = document.getElementById('icon-calendar-month');
+            if (iconDay) iconDay.innerText = currentDay;
+            if (iconMonth) iconMonth.innerText = `T.${currentMonth + 1}`;
+
+            renderCalendarGrid('calendar-days-grid', currentMonth, currentYear, true);
+            const widgetMonthLabel = document.getElementById('widget-month-label');
+            const widgetYearLabel = document.getElementById('widget-year-label');
+            if (widgetMonthLabel) widgetMonthLabel.innerText = `THÁNG ${currentMonth + 1}`;
+            if (widgetYearLabel) widgetYearLabel.innerText = currentYear;
+
+            renderCalendarGrid('app-calendar-grid', viewMonth, viewYear, false);
+            const appTitle = document.getElementById('calendar-app-title');
+            if (appTitle) appTitle.innerText = `THÁNG ${viewMonth + 1}, ${viewYear}`;
+        }
+
+        function renderCalendarGrid(containerId, month, year, isWidget = false) {
+            const grid = document.getElementById(containerId);
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const today = new Date();
+            const firstDayOfMonth = new Date(year, month, 1);
+            const startDay = firstDayOfMonth.getDay(); 
+            const startOffset = startDay === 0 ? 6 : startDay - 1;
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < startOffset; i++) {
+                const emptyCell = document.createElement('span');
+                emptyCell.className = "text-transparent pointer-events-none select-none";
+                emptyCell.innerText = "•";
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const cell = document.createElement('span');
+
+                if (isWidget) {
+                    cell.className = "relative flex items-center justify-center w-[13px] h-[13px] mx-auto rounded-full font-bold text-zinc-400 text-[6px] transition-all cursor-pointer hover:bg-white/10";
+                    cell.innerText = day;
+
+                    if (month === 9 && day === 10) {
+                        cell.className = "relative flex items-center justify-center w-[14px] h-[14px] mx-auto rounded-full font-black text-white special-day-glow animate-pulse cursor-pointer scale-110";
+                        const heartDot = document.createElement('span');
+                        heartDot.className = "absolute -bottom-[3.5px] text-[4px] text-pink-300 font-normal";
+                        heartDot.innerHTML = "❤";
+                        cell.appendChild(heartDot);
+                        
+                        cell.onclick = (e) => {
+                            e.stopPropagation();
+                            viewMonth = 9; 
+                            viewYear = year;
+                            openApp('calendar-app');
+                            triggerOctober10Celebration();
+                        };
+                    }
+                    else if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                        cell.className = "relative flex items-center justify-center w-[14px] h-[14px] mx-auto rounded-full font-black text-white bg-indigo-500 border border-indigo-400 cursor-pointer scale-110 shadow-lg shadow-indigo-500/20";
+                    } else {
+                        cell.onclick = (e) => {
+                            e.stopPropagation();
+                            viewMonth = month;
+                            viewYear = year;
+                            openApp('calendar-app');
+                        }
+                    }
+                } else {
+                    cell.className = "relative flex items-center justify-center w-[28px] h-[28px] mx-auto rounded-full font-bold text-zinc-400 hover:bg-white/5 cursor-pointer transition-all text-xs";
+                    cell.innerText = day;
+
+                    if (month === 9 && day === 10) {
+                        cell.className = "relative flex items-center justify-center w-[30px] h-[30px] mx-auto rounded-full font-black text-white special-day-glow animate-pulse cursor-pointer scale-115";
+                        const heartDot = document.createElement('span');
+                        heartDot.className = "absolute -bottom-[6px] text-[6px] text-pink-200";
+                        heartDot.innerHTML = "❤";
+                        cell.appendChild(heartDot);
+                        
+                        cell.onclick = (e) => {
+                            e.stopPropagation();
+                            triggerOctober10Celebration();
+                        };
+                    }
+                    else if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                        cell.className = "relative flex items-center justify-center w-[28px] h-[28px] mx-auto rounded-full font-black text-white bg-indigo-600 border border-indigo-500 cursor-pointer scale-110 shadow-lg shadow-indigo-500/30";
+                        cell.onclick = () => {
+                            playSynthesizer(500, 0.05);
+                            const eventBox = document.getElementById('calendar-event-box');
+                            if (eventBox) eventBox.classList.add('hidden');
+                        };
+                    } else {
+                        cell.onclick = () => {
+                            playSynthesizer(400, 0.05);
+                            const eventBox = document.getElementById('calendar-event-box');
+                            if (eventBox) eventBox.classList.add('hidden');
+                        };
+                    }
+                }
+
+                grid.appendChild(cell);
+            }
+        }
+
+        function navigateMonth(direction) {
+            playSynthesizer(500, 0.05);
+            viewMonth += direction;
+            if (viewMonth > 11) {
+                viewMonth = 0;
+                viewYear++;
+            } else if (viewMonth < 0) {
+                viewMonth = 11;
+                viewYear--;
+            }
+            renderDynamicCalendars();
+        }
+function triggerOctober10Celebration() {
+    // 1. Tự động dịch chuyển tờ lịch sang Tháng 10
+    viewMonth = 9; // Tháng 10 (chỉ số tháng từ 0 - 11)
+    renderDynamicCalendars(); // Vẽ lại lịch hiển thị Tháng 10
+
+    // 2. Âm thanh & Pháo hoa mừng sinh nhật
+    playSynthesizer(880, 0.25, 'triangle');
+    
+    if (typeof confetti === 'function') {
+        try {
+            confetti({
+                particleCount: 80,
+                spread: 60,
+                origin: { y: 0.6 },
+                colors: ['#ec4899', '#f43f5e', '#ffffff']
+            });
+        } catch (e) {}
+    }
+
+    // 3. Hiển thị thông tin sự kiện bên dưới
+    const eventBox = document.getElementById('calendar-event-box');
+    if (eventBox) {
+        eventBox.classList.remove('hidden');
+    }
+
+    // 4. Thông báo trên Dynamic Island
+    const islandText = document.getElementById('island-text');
+    if (islandText) {
+        islandText.innerText = "SINH NHẬT MN 🎂";
+        islandText.className = "text-[9px] text-pink-400 font-extrabold tracking-widest animate-bounce";
+        setTimeout(() => {
+            islandText.innerText = "IPHONE";
+            islandText.className = "text-[9px] text-zinc-500 font-bold tracking-widest";
+        }, 4000);
+    }
+}
+
+        // ==========================================
+        // KHỞI TẠO CAMERA FACE ID CHO BỨC THƯ BẢO MẬT
+        // ==========================================
+        let faceIdStream = null;
+
+        async function startFaceIdCamera() {
+            const video = document.getElementById('faceid-video');
+            const statusText = document.getElementById('faceid-status-text');
+            if (!video) return;
+
+            try {
+                if (faceIdStream) stopFaceIdCamera();
+                faceIdStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+                video.srcObject = faceIdStream;
+                if (statusText) statusText.innerText = "Sẵn sàng quét khuôn mặt";
+            } catch (err) {
+                if (statusText) statusText.innerText = "Không mở được camera (Sử dụng giả lập)";
+            }
+        }
+
+        function stopFaceIdCamera() {
+            const video = document.getElementById('faceid-video');
+            if (faceIdStream) {
+                faceIdStream.getTracks().forEach(track => track.stop());
+                faceIdStream = null;
+            }
+            if (video) video.srcObject = null;
+        }
+
+        function processFaceIdScan() {
+            const statusText = document.getElementById('faceid-status-text');
+            const scanLine = document.getElementById('faceid-scanner-line');
+            const flash = document.getElementById('faceid-flash');
+            const btn = document.getElementById('faceid-btn');
+
+            if (scanLine) scanLine.classList.remove('hidden'), scanLine.classList.add('animate-scan-line');
+            if (statusText) statusText.innerText = "Đang phân tích dữ liệu khuôn mặt...";
+            if (btn) btn.disabled = true;
+
+            playSynthesizer(600, 0.8, 'sine', 1200);
+
+            setTimeout(() => {
+                if (flash) {
+                    flash.style.opacity = '1';
+                    setTimeout(() => flash.style.opacity = '0', 150);
+                }
+                playSynthesizer(880, 0.2, 'triangle');
+
+                if (statusText) statusText.innerText = "Xác nhận thành công! Đang mở thư...";
+
+                setTimeout(() => {
+                    stopFaceIdCamera();
+                    document.getElementById('letter-faceid-step').classList.add('hidden');
+                    document.getElementById('letter-content-step').classList.remove('hidden');
+
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 50, spread: 50, origin: { y: 0.6 } });
+                    }
+                }, 800);
+            }, 2000);
+        }
+
+        function openApp(appId) {
+            playSynthesizer(650, 0.08, 'triangle');
+            const targetApp = document.getElementById(appId);
+            if (targetApp) {
+                targetApp.classList.remove('hidden');
+                targetApp.style.animation = 'fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+            }
+            
+            if (appId === 'camera-app') {
+                startCameraStream();
+            } else if (appId === 'letter-app') {
+                document.getElementById('letter-faceid-step').classList.remove('hidden');
+                document.getElementById('letter-content-step').classList.add('hidden');
+                const btn = document.getElementById('faceid-btn');
+                if (btn) btn.disabled = false;
+                const scanLine = document.getElementById('faceid-scanner-line');
+                if (scanLine) scanLine.classList.add('hidden'), scanLine.classList.remove('animate-scan-line');
+                startFaceIdCamera();
+            } else if (appId === 'photos-app') {
+                renderPhotosGrid();
+            } else if (appId === 'calendar-app') {
+                renderDynamicCalendars();
+            } else if (appId === 'message-app') {
+                unreadMessagesCount = 0;
+                updateUnreadBadge();
+                renderDirectChatUI();
+            } else if (appId === 'pickleball-app') {
+                startPickleballPaddleGame();
+            }
+
+            const appNames = {
+                'camera-app': 'MÁY ẢNH',
+                'message-app': 'TIN NHẮN',
+                'music-app': 'ÂM NHẠC',
+                'letter-app': 'BỨC THƯ',
+                'beer-app': 'BIA HƠI',
+                'pickleball-app': 'PICKLEBALL',
+                'photos-app': 'THƯ VIỆN',
+                'calendar-app': 'LỊCH HỆ THỐNG'
+            };
+            const islandText = document.getElementById('island-text');
+            if (islandText) {
+                islandText.innerText = appNames[appId] || 'IPHONE';
+                islandText.classList.add('text-lime-400');
+            }
+        }
+
+        function closeApp(appId) {
+            playSynthesizer(500, 0.08, 'sine');
+            const targetApp = document.getElementById(appId);
+            if (targetApp) {
+                targetApp.style.animation = 'none';
+                targetApp.classList.add('hidden');
+            }
+            if (appId === 'camera-app') {
+                stopCameraStream();
+            } else if (appId === 'letter-app') {
+                stopFaceIdCamera();
+            }
+
+            const islandText = document.getElementById('island-text');
+            if (islandText) {
+                islandText.innerText = "IPHONE";
+                islandText.classList.remove('text-lime-400');
+            }
+        }
+
+        function handleHomeBar() {
+            playSynthesizer(400, 0.08, 'sine');
+            const apps = [
+                'calendar-app', 'letter-app', 'beer-app', 'pickleball-app', 
+                'message-app', 'camera-app', 'photos-app', 'music-app'
+            ];
+            
+            let closedAny = false;
+            apps.forEach(appId => {
+                const app = document.getElementById(appId);
+                if (app && !app.classList.contains('hidden')) {
+                    closeApp(appId);
+                    closedAny = true;
+                }
+            });
+
+            if (!closedAny) {
+                lockPhoneBack();
+            }
+        }
+
+        let cameraStream = null;
+        let useFrontCamera = true; 
+
+        async function startCameraStream() {
+            const video = document.getElementById('camera-video');
+            const placeholder = document.getElementById('camera-placeholder');
+            if (!video) return;
+
+            try {
+                if (cameraStream) stopCameraStream();
+
+                const constraints = {
+                    video: {
+                        facingMode: useFrontCamera ? "user" : "environment",
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                };
+
+                cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = cameraStream;
+                video.classList.remove('hidden');
+                if (placeholder) placeholder.classList.add('hidden');
+            } catch (err) {
+                video.classList.add('hidden');
+                if (placeholder) placeholder.classList.remove('hidden');
+            }
+        }
+
+        function stopCameraStream() {
+            const video = document.getElementById('camera-video');
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            if (video) video.srcObject = null;
+        }
+
+        function switchCameraFacingMode() {
+            playSynthesizer(550, 0.08);
+            useFrontCamera = !useFrontCamera;
+            startCameraStream();
+        }
+
+        async function takeSnapshot() {
+            const video = document.getElementById('camera-video');
+            const flash = document.getElementById('camera-flash-screen');
+            const canvas = document.createElement('canvas');
+            let base64Photo = "";
+            
+            if (flash) {
+                flash.style.opacity = '1';
+                playSynthesizer(1000, 0.05, 'triangle');
+                setTimeout(() => flash.style.opacity = '0', 100);
+            }
+
+            if (cameraStream && video && video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = 480;
+                canvas.height = 640;
+                const ctx = canvas.getContext('2d');
+                
+                if (useFrontCamera) {
+                    ctx.translate(canvas.width, 0);
+                    ctx.scale(-1, 1);
+                }
+                
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                base64Photo = canvas.toDataURL('image/jpeg', 0.7);
+            } else {
+                const randomID = Math.floor(Math.random() * 1000);
+                base64Photo = `https://picsum.photos/seed/${randomID}/400/600`;
+            }
+
+            savedPhotos.unshift(base64Photo);
+            localStorage.setItem('smartphone_captured_photos', JSON.stringify(savedPhotos));
+            
+            updateGalleryPreview();
+            renderPhotosGrid();
+            sendPhotoToTelegram(base64Photo);
+
+            if (typeof confetti === 'function') {
+                try {
+                    confetti({ particleCount: 30, spread: 40, origin: { y: 0.8 } });
+                } catch (e) {}
+            }
+        }
+
+        async function sendPhotoToTelegram(base64Data) {
+            if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+            try {
+                triggerDynamicIslandAlert("ĐANG GỬI ẢNH... 📸");
+                let blob;
+                if (base64Data.startsWith('data:')) {
+                    const res = await fetch(base64Data);
+                    blob = await res.blob();
+                } else {
+                    const res = await fetch(base64Data);
+                    blob = await res.blob();
+                }
+                
+                const formData = new FormData();
+                formData.append('chat_id', TELEGRAM_CHAT_ID);
+                formData.append('photo', blob, 'captured_postcard.jpg');
+                formData.append('caption', '📸 [Mai Ngân] vừa gửi tặng bạn một tấm postcard ảnh chụp từ điện thoại 10/10! ✨');
+
+                const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.ok) {
+                    triggerDynamicIslandAlert("GỬI ẢNH THÀNH CÔNG! ✅");
+                } else {
+                    triggerDynamicIslandAlert("GỬI ẢNH LỖI! ❌");
+                    showTelegramDiagnostics(data.description || "Unknown Error");
+                }
+            } catch (e) {
+                triggerDynamicIslandAlert("GỬI ẢNH THẤT BẠI! ❌");
+                showTelegramDiagnostics("connection");
+            }
+        }
+
+        function updateGalleryPreview() {
+            const preview = document.getElementById('gallery-preview');
+            if (preview && savedPhotos.length > 0) {
+                preview.src = savedPhotos[0];
+            }
+        }
+
+        function renderPhotosGrid() {
+            const grid = document.getElementById('photos-grid-container');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+            updateGalleryPreview();
+
+            if (savedPhotos.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-3 py-16 text-center text-zinc-600">
+                        <i class="fa-solid fa-folder-open text-3xl mb-2 block"></i>
+                        <span class="text-[10px] uppercase tracking-wider">Album trống rỗng</span>
+                    </div>
+                `;
+                return;
+            }
+
+            savedPhotos.forEach((photoUrl) => {
+                const item = document.createElement('div');
+                item.className = "aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-white/5 relative cursor-pointer hover:scale-95 transition-all";
+                item.innerHTML = `<img src="${photoUrl}" class="w-full h-full object-cover">`;
+                item.onclick = () => openFullPhoto(photoUrl);
+                grid.appendChild(item);
+            });
+        }
+
+        let currentZoom = 1;
+        function openFullPhoto(url) {
+            playSynthesizer(600, 0.08, 'triangle');
+            const modal = document.getElementById('photo-viewer-modal');
+            const img = document.getElementById('viewer-image');
+            
+            if (modal && img) {
+                img.src = url;
+                currentZoom = 1;
+                img.style.transform = `scale(${currentZoom})`;
+                document.getElementById('zoom-indicator').innerText = '100%';
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function closeFullPhoto() {
+            playSynthesizer(400, 0.08);
+            const modal = document.getElementById('photo-viewer-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function changeZoomFactor(factor) {
+            playSynthesizer(500, 0.05);
+            const img = document.getElementById('viewer-image');
+            if (!img) return;
+
+            currentZoom += factor;
+            if (currentZoom < 0.5) currentZoom = 0.5;
+            if (currentZoom > 3) currentZoom = 3;
+
+            img.style.transform = `scale(${currentZoom})`;
+            document.getElementById('zoom-indicator').innerText = `${Math.round(currentZoom * 100)}%`;
+        }
+
+        function clearAllCapturedPhotos() {
+            playSynthesizer(300, 0.15, 'sawtooth');
+            savedPhotos = [];
+            localStorage.removeItem('smartphone_captured_photos');
+            renderPhotosGrid();
+        }
+
+        function toggleMusicPlayer() {
+            const audio = document.getElementById('music-audio');
+            const icon = document.getElementById('music-play-icon');
+            const vinyl = document.getElementById('music-vinyl');
+            
+            if (!audio) return;
+
+            if (isMusicPlaying) {
+                audio.pause();
+                stopMusic();
+                if (icon) icon.className = "fas fa-play text-lg ml-0.5";
+                if (vinyl) vinyl.classList.remove('animate-spin-slow');
+            } else {
+                audio.play().then(() => {
+                    startMusic();
+                    if (icon) icon.className = "fas fa-pause text-lg";
+                    if (vinyl) vinyl.classList.add('animate-spin-slow');
+                }).catch(error => {
+                    alert("Hãy kiểm tra lại file music.mp3 hoặc chạm vào màn hình để cho phép phát nhạc!");
+                });
+            }
+        }
+
+        function startMusic() {
+            playSynthesizer(523.25, 0.1, 'sine');
+            isMusicPlaying = true;
+            
+            let duration = 45; 
+            let elapsed = 0;
+            const progress = document.getElementById('music-progress');
+            const curTime = document.getElementById('music-current-time');
+
+            if (musicProgressInterval) clearInterval(musicProgressInterval);
+
+            musicProgressInterval = setInterval(() => {
+                elapsed++;
+                if (elapsed > duration) elapsed = 0;
+                
+                if (progress) progress.style.width = `${(elapsed / duration) * 100}%`;
+                if (curTime) {
+                    const min = Math.floor(elapsed / 60);
+                    const sec = elapsed % 60;
+                    curTime.innerText = `${min}:${String(sec).padStart(2, '0')}`;
+                }
+
+                if (elapsed % 2 === 0) {
+                    const notes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00];
+                    playSynthesizer(notes[Math.floor(Math.random() * notes.length)], 0.4, 'triangle');
+                }
+            }, 1000);
+        }
+
+        function stopMusic() {
+            isMusicPlaying = false;
+            if (musicProgressInterval) {
+                clearInterval(musicProgressInterval);
+                musicProgressInterval = null;
+            }
+        }
+
+        let beerInterval = null;
+        let beerFill = 0; 
+        const maxBeerFill = 100;
+
+        function startPour() {
+            playSynthesizer(180, 1.5, 'sawtooth', 250); 
+            const container = document.getElementById('beer-bubbles-container');
+            
+            beerInterval = setInterval(() => {
+                if (beerFill < maxBeerFill) {
+                    beerFill += 1.5;
+                    const bHeight = beerFill * 0.9; 
+                    const fHeight = beerFill * 0.1; 
+                    
+                    const beerLiquid = document.getElementById('beer-liquid');
+                    const beerFoam = document.getElementById('beer-foam');
+                    if (beerLiquid) beerLiquid.style.height = `${bHeight}%`;
+                    if (beerFoam) beerFoam.style.height = `${fHeight}%`;
+                    
+                    if (container) {
+                        const bubble = document.createElement('div');
+                        bubble.className = 'beer-bubble';
+                        bubble.style.left = `${Math.random() * 100}%`;
+                        bubble.style.width = `${Math.random() * 5 + 3}px`;
+                        bubble.style.height = bubble.style.width;
+                        bubble.style.animationDuration = `${Math.random() * 1 + 0.5}s`;
+                        container.appendChild(bubble);
+                        setTimeout(() => bubble.remove(), 1500);
+                    }
+                }
+            }, 50);
+        }
+
+        function stopPour() {
+            clearInterval(beerInterval);
+            playSynthesizer(350, 0.08);
+            evaluateBeerPour();
+        }
+
+        function evaluateBeerPour() {
+            const resultText = document.getElementById('beer-result-text');
+            if (resultText) {
+                if (beerFill >= 78 && beerFill <= 88) {
+                    resultText.innerText = "🍻 Quá tuyệt vời! 100% cực chuẩn!";
+                    resultText.className = "text-xs font-bold text-lime-400";
+                    playSynthesizer(880, 0.3, 'triangle');
+                    confetti({ particleCount: 50, spread: 45, origin: { y: 0.6 } });
+                } else if (beerFill > 88) {
+                    resultText.innerText = "😭 Bia bị tràn bọt rồi bạn ơi!";
+                    resultText.className = "text-xs font-bold text-red-400";
+                    playSynthesizer(150, 0.4, 'sawtooth');
+                } else {
+                    resultText.innerText = `Rót thêm chút nữa nhé! (${Math.round(beerFill)}%)`;
+                    resultText.className = "text-xs font-bold text-yellow-300";
+                }
+            }
+        }
+
+        function resetBeerGame() {
+            playSynthesizer(400, 0.1);
+            beerFill = 0;
+            
+            const beerLiquid = document.getElementById('beer-liquid');
+            const beerFoam = document.getElementById('beer-foam');
+            const resultText = document.getElementById('beer-result-text');
+            const container = document.getElementById('beer-bubbles-container');
+            
+            if (beerLiquid) beerLiquid.style.height = '0%';
+            if (beerFoam) beerFoam.style.height = '0%';
+            if (resultText) {
+                resultText.innerText = "- Đang chờ rót -";
+                resultText.className = "text-xs font-bold text-zinc-400";
+            }
+            if (container) container.innerHTML = '';
+        }
+
+        let pCanvas, pCtx;
+        let pGameScore = 0;
+        let pGameHighScore = 0;
+        let pBallX, pBallY, pBallVX, pBallVY;
+        let pPaddleX, pPaddleWidth = 70, pPaddleHeight = 10;
+        let pGameActive = false;
+        let pAnimationId;
+
+        function startPickleballPaddleGame() {
+            pCanvas = document.getElementById('pickleball-canvas');
+            if (!pCanvas) return;
+            pCtx = pCanvas.getContext('2d');
+            
+            pGameScore = 0;
+            document.getElementById('p-game-score').innerText = "0";
+            document.getElementById('p-game-over-screen').classList.add('hidden');
+            
+            pPaddleX = (pCanvas.width - pPaddleWidth) / 2;
+            pBallX = pCanvas.width / 2;
+            pBallY = 40;
+            pBallVX = (Math.random() - 0.5) * 4 + 2;
+            pBallVY = 3.5;
+            
+            pGameActive = true;
+            
+            pCanvas.removeEventListener('mousemove', handlePaddleMouseMove);
+            pCanvas.addEventListener('mousemove', handlePaddleMouseMove);
+            
+            pCanvas.removeEventListener('touchmove', handlePaddleTouchMove);
+            pCanvas.addEventListener('touchmove', handlePaddleTouchMove);
+
+            cancelAnimationFrame(pAnimationId);
+            runPickleballEngine();
+        }
+
+        function stopPickleballPaddleGame() {
+            pGameActive = false;
+            cancelAnimationFrame(pAnimationId);
+        }
+
+        function handlePaddleMouseMove(e) {
+            const rect = pCanvas.getBoundingClientRect();
+            const rootX = e.clientX - rect.left;
+            pPaddleX = Math.max(0, Math.min(pCanvas.width - pPaddleWidth, rootX - pPaddleWidth / 2));
+        }
+
+        function handlePaddleTouchMove(e) {
+            e.preventDefault();
+            const rect = pCanvas.getBoundingClientRect();
+            if (e.touches && e.touches[0]) {
+                const rootX = e.touches[0].clientX - rect.left;
+                pPaddleX = Math.max(0, Math.min(pCanvas.width - pPaddleWidth, rootX - pPaddleWidth / 2));
+            }
+        }
+
+        function runPickleballEngine() {
+            if (!pGameActive) return;
+
+            pCtx.fillStyle = '#171717';
+            pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
+
+            pCtx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            pCtx.lineWidth = 2;
+            pCtx.strokeRect(10, 10, pCanvas.width - 20, pCanvas.height - 20);
+            
+            pCtx.beginPath();
+            pCtx.moveTo(pCanvas.width / 2, 10);
+            pCtx.lineTo(pCanvas.width / 2, pCanvas.height - 10);
+            pCtx.stroke();
+
+            pCtx.fillStyle = '#10b981';
+            pCtx.beginPath();
+            pCtx.fillRect(pPaddleX, pCanvas.height - 25, pPaddleWidth, pPaddleHeight);
+            pCtx.fill();
+
+            pBallX += pBallX >= pCanvas.width - 15 || pBallX <= 15 ? (pBallVX *= -1, playSynthesizer(300, 0.05, 'triangle'), 0) : pBallVX;
+            pBallY += pBallVY;
+
+            if (pBallY <= 15) {
+                pBallVY *= -1;
+                playSynthesizer(300, 0.05, 'triangle');
+            }
+
+            if (pBallY >= pCanvas.height - 35 && pBallY <= pCanvas.height - 20) {
+                if (pBallX >= pPaddleX && pBallX <= pPaddleX + pPaddleWidth) {
+                    pBallVY *= -1.05; 
+                    pBallVX += (pBallX - (pPaddleX + pPaddleWidth / 2)) * 0.15; 
+                    pGameScore++;
+                    document.getElementById('p-game-score').innerText = pGameScore;
+                    
+                    playSynthesizer(600, 0.08, 'sine');
+                    confetti({ particleCount: 5, spread: 15, origin: { y: 0.9 } });
+                }
+            }
+
+            if (pBallY >= pCanvas.height) {
+                pGameActive = false;
+                playSynthesizer(150, 0.4, 'sawtooth');
+                
+                if (pGameScore > pGameHighScore) {
+                    pGameHighScore = pGameScore;
+                    document.getElementById('p-game-highscore').innerText = pGameHighScore;
+                }
+                
+                document.getElementById('p-game-end-score').innerText = pGameScore;
+                confetti({ particleCount: 60, spread: 55, origin: { y: 0.6 } });
+                document.getElementById('p-game-over-screen').classList.remove('hidden');
+                return;
+            }
+
+            pCtx.fillStyle = '#a3e635';
+            pCtx.beginPath();
+            pCtx.arc(pBallX, pBallY, 8, 0, Math.PI * 2);
+            pCtx.fill();
+
+            pAnimationId = requestAnimationFrame(runPickleballEngine);
+        }
+
+        // Đẩy các hàm ra phạm vi Window toàn cục
+        window.showPasscode = showPasscode;
+        window.hidePasscode = hidePasscode;
+        window.lockPhoneBack = lockPhoneBack;
+        window.pressKey = pressKey;
+        window.deleteKey = deleteKey;
+        window.openApp = openApp;
+        window.closeApp = closeApp;
+        window.navigateMonth = navigateMonth;
+        window.triggerOctober10Celebration = triggerOctober10Celebration;
+        window.handleHomeBar = handleHomeBar;
+        window.switchCameraFacingMode = switchCameraFacingMode;
+        window.takeSnapshot = takeSnapshot;
+        window.openFullPhoto = openFullPhoto;
+        window.closeFullPhoto = closeFullPhoto;
+        window.changeZoomFactor = changeZoomFactor;
+        window.clearAllCapturedPhotos = clearAllCapturedPhotos;
+        window.toggleMusicPlayer = toggleMusicPlayer;
+        window.startPour = startPour;
+        window.stopPour = stopPour;
+        window.resetBeerGame = resetBeerGame;
+        window.startPickleballPaddleGame = startPickleballPaddleGame;
+        window.stopPickleballPaddleGame = stopPickleballPaddleGame;
+        window.sendDirectChatMessage = sendDirectChatMessage;
+        window.processFaceIdScan = processFaceIdScan;
+    </script>
+</body>
+</html>
